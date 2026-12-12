@@ -1,0 +1,45 @@
+{
+  "name": "blog-api",
+  "version": "3.0.0",
+  "description": "REST API блог-платформи з аутентифікацією JWT, ролями, файловим сервісом, пошуком, сповіщеннями та оновленнями в реальному часі (лабораторні роботи 1–3)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --env-file=.env --env-file-if-exists=.env.test --test --test-concurrency=1 \"tests/**/*.test.js\"",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
+    "db:seed": "node --env-file=.env prisma/seed.js",
+    "build": "npm ci && prisma generate",
+    "start:prod": "prisma migrate deploy && node src/server.js",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed:bulk": "node --env-file=.env scripts/seed-bulk.js",
+    "db:explain": "node --env-file=.env scripts/explain.js",
+    "db:n-plus-one": "node --env-file=.env scripts/n-plus-one.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "socket.io": "^4.8.4",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2"
+  }
+}

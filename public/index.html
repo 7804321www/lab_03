@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog API — демо WebSocket</title>
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <header>
+    <h1>Blog API · WebSocket демо</h1>
+    <span id="status" class="badge off">не підключено</span>
+  </header>
+
+  <main>
+    <section class="card" id="login-card">
+      <h2>1. Вхід</h2>
+      <form id="login-form">
+        <select id="preset">
+          <option value="admin@blog.local|admin12345">admin (ADMIN)</option>
+          <option value="moder@blog.local|moder12345">moder (MODERATOR)</option>
+          <option value="user@blog.local|user12345" selected>vlad (USER)</option>
+        </select>
+        <input id="email" type="email" placeholder="email" required>
+        <input id="password" type="password" placeholder="пароль" required>
+        <button type="submit">Увійти й підключитися</button>
+      </form>
+      <p id="whoami" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2>2. Кімнати</h2>
+      <form id="room-form" class="row">
+        <input id="room" placeholder="post:1" value="post:1">
+        <button type="submit">room:join</button>
+        <button type="button" id="leave">room:leave</button>
+      </form>
+      <p class="muted">Кімнати: <span id="rooms">—</span></p>
+      <div class="row">
+        <button type="button" id="drop">Розірвати з'єднання</button>
+        <button type="button" id="reconnect">Підключитися знову</button>
+      </div>
+      <p class="muted">Останній seq: <b id="seq">0</b>. Після повторного підключення клієнт надсилає
+        <code>events:sync</code> і отримує пропущені події.</p>
+    </section>
+
+    <section class="card">
+      <h2>Онлайн <span id="online-count" class="badge">0</span></h2>
+      <ul id="online" class="list"></ul>
+    </section>
+
+    <section class="card wide">
+      <h2>Сповіщення <span id="unread" class="badge">0</span></h2>
+      <ul id="notifications" class="list"></ul>
+    </section>
+
+    <section class="card wide">
+      <h2>Журнал подій</h2>
+      <ul id="log" class="list log"></ul>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+### Приклади запитів (розширення REST Client для VS Code)
+@baseUrl = http://localhost:3000/api
+# Після входу скопіюйте accessToken / refreshToken сюди
+@token = вставте-access-токен
+@refresh = вставте-refresh-токен
+
+### Реєстрація
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "email": "ivan@example.com", "username": "ivan", "password": "secret123" }
+
+### Вхід (адміністратор з початкових даних)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@blog.local", "password": "admin12345" }
+
+### Поточний користувач
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Оновлення токенів (ротація)
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refresh}}" }
+
+### Зміна пароля
+PUT {{baseUrl}}/auth/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "currentPassword": "admin12345", "newPassword": "newAdmin12345" }
+
+### Вихід
+POST {{baseUrl}}/auth/logout
+Content-Type: application/json
+
+{ "refreshToken": "{{refresh}}" }
+
+### Пошук, фільтрація, сортування, пагінація статей
+GET {{baseUrl}}/posts?search=express&categoryId=1&tag=nodejs&dateFrom=2026-01-01&sortBy=title&order=asc&page=1&limit=5
+
+### Створення статті (автор — з токена)
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Моя стаття", "content": "Текст", "published": true, "categoryId": 1, "tags": ["nodejs"] }
+
+### Без токена — 401
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{ "title": "Без токена", "content": "x" }
+
+### Створення категорії (MODERATOR / ADMIN, для USER — 403)
+POST {{baseUrl}}/categories
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Безпека", "description": "Статті про захист вебзастосунків" }
+
+### Список користувачів (лише ADMIN)
+GET {{baseUrl}}/users?search=a&role=ADMIN&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Зміна ролі (лише ADMIN)
+PUT {{baseUrl}}/users/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "role": "MODERATOR" }
+
+### Коментар
+POST {{baseUrl}}/comments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "content": "Дякую за статтю!", "postId": 1 }
+
+### Завантаження файлу (прикріплення до статті 1)
+POST {{baseUrl}}/files/upload
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=Boundary
+
+--Boundary
+Content-Disposition: form-data; name="postId"
+
+1
+--Boundary
+Content-Disposition: form-data; name="file"; filename="cover.png"
+Content-Type: image/png
+
+< ./cover.png
+--Boundary--
+
+### Мої файли (лише зображення)
+GET {{baseUrl}}/files?type=image&page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Перегляд файлу
+GET {{baseUrl}}/files/1
+
+### Видалення файлу
+DELETE {{baseUrl}}/files/1
+Authorization: Bearer {{token}}
+
+### ---------- Лабораторна 3 ----------
+
+### Мої сповіщення (лише непрочитані, високий пріоритет)
+GET {{baseUrl}}/notifications?unread=true&priority=HIGH&page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Лічильник непрочитаних
+GET {{baseUrl}}/notifications/unread-count
+Authorization: Bearer {{token}}
+
+### Позначити сповіщення прочитаним
+PATCH {{baseUrl}}/notifications/1/read
+Authorization: Bearer {{token}}
+
+### Позначити всі прочитаними
+PATCH {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{token}}
+
+### Системне оголошення (ADMIN, batch)
+POST {{baseUrl}}/notifications/broadcast
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Технічні роботи", "message": "Сьогодні о 22:00 сервер буде недоступний 10 хвилин", "priority": "HIGH" }
+
+### Хто онлайн
+GET {{baseUrl}}/users/online
+Authorization: Bearer {{token}}
+
+### Статистика (raw SQL + кеш, заголовок X-Cache)
+GET {{baseUrl}}/stats
+
+### Категорії з пагінацією і кешем
+GET {{baseUrl}}/categories?page=1&limit=10
+
+### Стан сервера і метрики
+GET http://localhost:3000/health

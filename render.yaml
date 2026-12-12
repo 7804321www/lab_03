@@ -1,0 +1,35 @@
+# Render Blueprint: опис вебсервісу для розгортання (New > Blueprint > обрати репозиторій).
+# Секрети з sync: false Render попросить ввести під час створення.
+services:
+  - type: web
+    name: blog-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npx prisma generate
+    # Міграції застосовуються при кожному запуску (на безкоштовному тарифі немає pre-deploy команди і shell)
+    startCommand: npx prisma migrate deploy && node src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # рядок підключення Neon (direct, з ?sslmode=require)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: REFRESH_TOKEN_EXPIRES_IN
+        value: 7d
+      - key: FRONTEND_URL
+        value: http://localhost:5173
+      - key: RATE_LIMIT
+        value: "300"
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: SLOW_QUERY_MS
+        value: "300"
+      - key: UPLOAD_DIR
+        value: uploads

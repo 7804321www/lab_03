@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Адреса бази даних задається у prisma.config.ts (Prisma 7)
+datasource db {
+  provider = "postgresql"
+}
+
+// Ролі користувачів для RBAC
+enum Role {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+// Типи сповіщень
+enum NotificationType {
+  COMMENT    // новий коментар до вашої статті
+  POST       // нова публікація
+  MODERATION // модератор змінив або видалив ваш контент
+  ACCOUNT    // зміни облікового запису (роль, пароль)
+  SYSTEM     // системне оголошення адміністратора
+}
+
+// Пріоритети сповіщень
+enum NotificationPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+// Користувач блогу. Зв'язки: один-до-багатьох з Post, Comment, File, RefreshToken, Notification
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  username      String         @unique
+  passwordHash  String
+  role          Role           @default(USER)
+  lastSeenAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  posts         Post[]
+  comments      Comment[]
+  files         File[]
+  refreshTokens RefreshToken[]
+  notifications Notification[]
+}
+
+// Категорія статей. Зв'язок: один-до-багатьох з Post
+model Category {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+  posts       Post[]
+}
+
+// Стаття. Зв'язки: багато-до-одного з User і Category, багато-до-багатьох з Tag
+model Post {
+  id         Int       @id @default(autoincrement())
+  title      String
+  content    String
+  published  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  author     User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId   Int
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId Int?
+  tags       Tag[]
+  comments   Comment[]
+  files      File[]
+
+  // Стрічка опублікованих статей: WHERE published = true ORDER BY createdAt DESC
+  @@index([published, createdAt])
+  // Статті автора: WHERE authorId = ? ORDER BY createdAt DESC
+  @@index([authorId, createdAt])
+  @@index([categoryId])
+}
+
+// Тег. Зв'язок багато-до-багатьох з Post (Prisma створює проміжну таблицю _PostToTag)
+model Tag {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  posts Post[]
+}
+
+// Коментар до статті
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    Int
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  Int
+
+  // Коментарі статті в хронологічному порядку: WHERE postId = ? ORDER BY createdAt
+  @@index([postId, createdAt])
+  @@index([authorId])
+}
+
+// Завантажений файл (зображення або PDF). Може бути прикріплений до статті
+model File {
+  id           Int      @id @default(autoincrement())
+  filename     String
+  originalName String
+  mimetype     String
+  size         Int
+  path         String
+  uploadedBy   Int
+  postId       Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [uploadedBy], references: [id], onDelete: Cascade)
+  post         Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([uploadedBy, createdAt])
+  @@index([postId])
+}
+
+// Refresh токен зберігається лише як SHA-256 хеш, щоб його можна було відкликати
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  userId    Int
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Сповіщення користувача (зберігаються в БД і доставляються через WebSocket)
+model Notification {
+  id        Int                  @id @default(autoincrement())
+  userId    Int
+  type      NotificationType
+  priority  NotificationPriority @default(NORMAL)
+  title     String
+  message   String
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime             @default(now())
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Список сповіщень користувача та лічильник непрочитаних
+  @@index([userId, readAt, createdAt])
+  @@index([userId, createdAt])
+}
+
+// Журнал подій реального часу. id — наскрізний порядковий номер (seq):
+// після перепідключення клієнт запитує події з id > останнього отриманого у своїх кімнатах
+model RealtimeEvent {
+  id        Int      @id @default(autoincrement())
+  rooms     String[]
+  type      String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
