@@ -89,6 +89,7 @@ app.get('/', (req, res) => {
     websocket: 'Socket.io на цій самій адресі, auth: { token: accessToken }',
   });
 });
+
 // Демо-клієнт WebSocket для ручної перевірки (кілька вкладок = кілька клієнтів)
 app.use('/demo', express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
