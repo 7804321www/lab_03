@@ -78,6 +78,17 @@ app.get('/health', async (req, res) => {
   });
 });
 
+// Головна сторінка: коротка інформація про API та посилання
+app.get('/', (req, res) => {
+  res.json({
+    name: 'Blog API',
+    version: '3.0.0',
+    docs: '/api-docs',
+    demo: '/demo',
+    health: '/health',
+    websocket: 'Socket.io на цій самій адресі, auth: { token: accessToken }',
+  });
+});
 // Демо-клієнт WebSocket для ручної перевірки (кілька вкладок = кілька клієнтів)
 app.use('/demo', express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
