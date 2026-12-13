@@ -4,8 +4,8 @@
 
 Здобувач освіти: Стукан Владислав Васильович
 Група: ІПЗ-42
-GitHub репозиторій: https://github.com/7804321www/Lab_03
-Розгорнутий застосунок: https://<ВАШ-СЕРВІС>.onrender.com
+GitHub репозиторій: https://github.com/7804321www/lab_03
+Розгорнутий застосунок: https://lab-03-blog-api-stukan.onrender.com
 Рівень складності: 2
 
 ---
@@ -214,7 +214,7 @@ res.set('X-Cache', hit ? 'HIT' : 'MISS').json(value);
 
 ![Swagger](screenshots/01-swagger-notifications.png)
 
-Рисунок 2 – Демо-клієнт: коментар від admin надходить vlad у реальному часі разом зі сповіщенням
+Рисунок 2 – Демо-клієнт: коментар від admin надходить vlad у кімнаті `post:1` у реальному часі разом зі сповіщенням
 
 ![Коментар у реальному часі](screenshots/02-realtime-comment.png)
 
@@ -246,16 +246,21 @@ res.set('X-Cache', hit ? 'HIT' : 'MISS').json(value);
 
 ![N+1](screenshots/09-n-plus-one.png)
 
-<!-- Додайте скріншоти з Render після розгортання:
-Рисунок 10 – Сервіс на Render (вкладка Logs: міграції застосовано, сервер запущено)
-![Render](screenshots/10-render-logs.png)
+Рисунок 10 – Журнал застосунку на Render: запити з методом, шляхом, статусом і тривалістю, перевірки `/health`
 
-Рисунок 11 – /health на розгорнутому застосунку
+![Render logs](screenshots/10-render-logs.png)
+
+Рисунок 11 – Перевірка стану `/health` на розгорнутому застосунку (сервер і база Neon працюють)
+
 ![Render health](screenshots/11-render-health.png)
 
-Рисунок 12 – Демо WebSocket на розгорнутому застосунку у двох вікнах
+Рисунок 12 – Демо WebSocket на розгорнутому застосунку: коментарі надходять у реальному часі
+
 ![Render demo](screenshots/12-render-demo.png)
--->
+
+Рисунок 13 – Створення коментаря через Swagger на розгорнутому застосунку (201, заголовок `x-render-origin-server: Render`)
+
+![Render API](screenshots/13-render-api-comment.png)
 
 ## 7. Відповіді на контрольні запитання
 

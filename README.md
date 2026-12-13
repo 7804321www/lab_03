@@ -4,7 +4,7 @@ Backend блог-платформи (лабораторні роботи 1–3):
 
 Стек: **Node.js 24**, **Express 5**, **Socket.io 4**, **PostgreSQL**, **Prisma 7**, JWT, Argon2id, Multer 2, Swagger, `node:test` + Supertest + socket.io-client.
 
-**Розгорнутий застосунок:** `https://<ВАШ-СЕРВІС>.onrender.com` — Swagger: `/api-docs`, демо WebSocket: `/demo`, стан: `/health`.
+**Розгорнутий застосунок:** <https://lab-03-blog-api-stukan.onrender.com> — Swagger: `/api-docs`, демо WebSocket: `/demo`, стан: `/health`.
 
 ## Що додано в лабораторній роботі №3
 
